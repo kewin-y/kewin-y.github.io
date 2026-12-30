@@ -1,36 +1,29 @@
 mod frontmatter;
 mod site;
 mod templates;
-
 use std::{
     fs,
     path::{Path, PathBuf},
 };
 
 use anyhow::Context;
+use walkdir::WalkDir;
 
 use crate::site::Blog;
 
 const CONTENT_DIR: &str = "content";
 const OUTPUT_DIR: &str = "output";
+const BLOG_DIR: &str = "output/blogs";
 const PUBLIC_DIR: &str = "public";
 
-pub fn to_blog_output_file(path: &PathBuf) -> PathBuf {
-    let remainder = path.strip_prefix(CONTENT_DIR).unwrap_or(Path::new(path));
-    let mut output_file = Path::new(OUTPUT_DIR).join("blogs").join(remainder);
-    output_file.set_extension("html");
+pub fn swap_prefix(path: &PathBuf, old_prefix: &str, new_prefix: &str) -> PathBuf {
+    let remainder = path.strip_prefix(old_prefix).unwrap_or(Path::new(path));
+    let output_file = Path::new(new_prefix).join(remainder);
     output_file
 }
 
 fn is_md_file(path: &Path) -> bool {
     path.is_file() && path.extension().is_some_and(|ext| ext == "md")
-}
-
-fn is_image_file(path: &Path) -> bool {
-    path.is_file()
-        && path
-            .extension()
-            .is_some_and(|ext| ext == "png" || ext == "jpg")
 }
 
 fn write_all_blogs() -> anyhow::Result<Vec<Blog>> {
@@ -57,7 +50,8 @@ fn write_all_blogs() -> anyhow::Result<Vec<Blog>> {
         let frontmatter = frontmatter::parse_frontmatter(&markdown)
             .with_context(|| format!("Could not parse frontmatter for {}", path.display()))?;
         let blog = site::build_blog(&frontmatter, &markdown);
-        let output_file = to_blog_output_file(&path);
+        let mut output_file = swap_prefix(&path, CONTENT_DIR, BLOG_DIR);
+        output_file.set_extension("html");
 
         // TODO: Probably should do a regex test for slugs
         let href = output_file
@@ -75,50 +69,32 @@ fn write_all_blogs() -> anyhow::Result<Vec<Blog>> {
     Ok(blogs)
 }
 
-fn copy_public_files() -> anyhow::Result<()> {
-    // Copy index.css
-    let index_css_path = Path::new(PUBLIC_DIR).join("index.css");
-    let index_css_out_path = Path::new(OUTPUT_DIR).join("index.css");
-    fs::copy(&index_css_path, &index_css_out_path).with_context(|| {
-        format!(
-            "Failed to copy {} to {} ..",
-            &index_css_path.display(),
-            &index_css_out_path.display()
-        )
-    })?;
+fn copy_public() -> anyhow::Result<()> {
+    for result in WalkDir::new("public") {
+        let entry = result?;
 
-    // Copy images
-    let images_dir = Path::new(PUBLIC_DIR).join("images");
-    let images_out_dir = Path::new(OUTPUT_DIR).join("images");
-
-    fs::create_dir(&images_out_dir)
-        .with_context(|| format!("Failed to create directory {}", images_out_dir.display()))?;
-
-    let image_files = fs::read_dir(&images_dir)
-        .with_context(|| format!("Failed to read images from {}", &images_dir.display()))?;
-
-    for entry in image_files {
-        let entry = entry?;
-        let path = entry.path();
-
-        if !is_image_file(&path) {
-            eprintln!(
-                "{} is not an image (png or jpg) file. Skipping ..",
-                path.display()
-            );
+        if entry.path_is_symlink() || entry.path().is_dir() {
             continue;
         }
 
-        if let Some(file_name) = path.file_name() {
-            let output_file = images_out_dir.join(file_name);
-            fs::copy(&path, &output_file).with_context(|| {
-                format!(
-                    "Failed to copy {} to {} ..",
-                    &path.display(),
-                    &output_file.display()
-                )
-            })?;
+        let p = entry.path().to_path_buf();
+        let output = swap_prefix(&p, PUBLIC_DIR, OUTPUT_DIR);
+        let parent = output.parent().unwrap();
+
+        // Safe to unwrap since swap_prefix adds prefixes to thing
+        if !fs::exists(parent)? {
+            fs::create_dir_all(parent)
+                .with_context(|| format!("Failed to make directory {} ..", &parent.display()))?;
         }
+        eprintln!("Copying {} to {} ..", &p.display(), &output.display());
+
+        fs::copy(&p, &output).with_context(|| {
+            format!(
+                "Failed to copy {} to {} ..",
+                &p.display(),
+                &output.display()
+            )
+        })?;
     }
 
     Ok(())
@@ -136,12 +112,15 @@ fn main() -> anyhow::Result<()> {
         eprintln!("{} already exists. Removing ..", OUTPUT_DIR);
         fs::remove_dir_all(OUTPUT_DIR)?;
     }
+
     let blogs_dir = Path::new(OUTPUT_DIR).join("blogs");
     fs::create_dir(OUTPUT_DIR)?;
     fs::create_dir(blogs_dir)?;
 
     // Site Creation
-    copy_public_files()?;
+    // copy_public_files()?;
+    copy_public()?;
+
     let blogs = write_all_blogs()?;
     write_index(site::build_index("Kevin Yu", blogs))?;
 

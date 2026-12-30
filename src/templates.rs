@@ -44,8 +44,8 @@ pub fn index(title: &str, links: Markup) -> Markup {
                     "I am an undergraduate student studying math and computer science at the University of Toronto."
                 }
                 p {
-                    "My interests lie in machine learning and graphics programming, and I am currently interning as a full-stack web developer at "
-                    a href="https://www.dataonthespot.com" { "DOTS." }
+                    "I'm mostly interested in GPU programming and LLMs. In the past, I interned as a full-stack web developer at "
+                    a href="https://www.dataonthespot.com" { "DOTS" } " where I worked on the core voting platform."
                 }
                 p {
                     "In my free time I listen to music, read, and watch anime. \
