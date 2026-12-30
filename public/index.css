@@ -26,6 +26,7 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg1: #191919;
+    --bg2: #303030;
     --fg1: #cfcfcf;
     --fg2: #bbbbbb;
   }
