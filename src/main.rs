@@ -49,7 +49,7 @@ fn write_all_blogs() -> anyhow::Result<Vec<Blog>> {
             .with_context(|| format!("Could not read markdown from {}", path.display()))?;
         let frontmatter = frontmatter::parse_frontmatter(&markdown)
             .with_context(|| format!("Could not parse frontmatter for {}", path.display()))?;
-        let blog = site::build_blog(&frontmatter, &markdown);
+        let blog = site::build_blog(&frontmatter, &markdown)?;
         let mut output_file = swap_prefix(&path, CONTENT_DIR, BLOG_DIR);
         output_file.set_extension("html");
 
@@ -59,7 +59,7 @@ fn write_all_blogs() -> anyhow::Result<Vec<Blog>> {
             .to_string_lossy()
             .into_owned();
 
-        fs::write(output_file, blog.into_string())?;
+        fs::write(output_file, blog)?;
 
         blogs.push(Blog { frontmatter, href });
     }
@@ -100,9 +100,9 @@ fn copy_public() -> anyhow::Result<()> {
     Ok(())
 }
 
-fn write_index(index: maud::PreEscaped<String>) -> anyhow::Result<()> {
+fn write_index(index: String) -> anyhow::Result<()> {
     let output_file = Path::new(OUTPUT_DIR).join("index.html");
-    fs::write(&output_file, index.into_string())
+    fs::write(&output_file, index)
         .with_context(|| format!("Failed to write index file ({})", &output_file.display()))
 }
 
@@ -122,7 +122,7 @@ fn main() -> anyhow::Result<()> {
     copy_public()?;
 
     let blogs = write_all_blogs()?;
-    write_index(site::build_index("Kevin Yu", blogs))?;
+    write_index(site::build_index("Kevin Yu", blogs)?)?;
 
     eprintln!("Succesfully generated site at ./output");
 

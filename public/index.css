@@ -1,9 +1,36 @@
-:root {
-  --spacing: 1.5rem;
-  --bg: #1C1917;
-  --fg: #b4bdc3;
-  --links: #AFA099;
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/Manrope/Manrope-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("/fonts/IBM_Plex_Mono/IBMPlexMono-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg1: #eeeeee;
+  --bg2: #cfcfcf;
+  --fg1: #353535;
+  --fg2: #686868;
+
+  --spacing: 1.5rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg1: #191919;
+    --fg1: #cfcfcf;
+    --fg2: #bbbbbb;
+  }
+}
+
 
 *,
 ::before,
@@ -14,26 +41,29 @@
 
 /* Global Styles */
 html {
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.5;
 }
 
 body {
-  color: var(--fg);
-  background-color: var(--bg);
+  color: var(--fg2);
+  background-color: var(--bg1);
   max-width: 42rem;
   margin: 2.5rem auto;
   padding: 0 var(--spacing);
   font-size: 1rem;
   line-height: inherit;
-  font-family: serif;
+  font-family: "Manrope", serif;
 }
 
 code,
 pre,
 kbd,
 samp {
-  font-family: monospace;
+  font-family: "IBM Plex Mono", monospace;
+  background-color: var(--bg2);
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
 }
 
 img {
@@ -57,12 +87,18 @@ pre {
   font-size: inherit;
 }
 
+span,
+button {
+  font-size: inherit;
+}
+
 h1,
 h2,
 h3,
 h4,
 h5,
 h6 {
+  color: var(--fg1);
   font-weight: 700;
 }
 
@@ -71,7 +107,7 @@ li {
 }
 
 a {
-  color: var(--links);
+  color: var(--fg1);
   text-decoration: underline;
   margin-top: 0;
 }
@@ -93,6 +129,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 2rem;
 }
 
 .intro,

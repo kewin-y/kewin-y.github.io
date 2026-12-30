@@ -1,0 +1,49 @@
+{% extends "base.html" %} {% block title %}{{ title }}{% endblock %} {% block
+body %}
+<div class="intro">
+  <h1>Kevin Yu</h1>
+  <p>
+    I am an undergraduate student studying math and computer science at the
+    University of Toronto.
+  </p>
+  <p>
+    I'm mostly interested in GPU programming and LLMs. In the past, I interned
+    as a full-stack web developer at
+    <a href="https://www.dataonthespot.com">DOTS</a> where I worked on the core
+    voting platform.
+  </p>
+  <p>
+    In my free time I listen to music, read, and watch anime. I also draw and do
+    calisthenics, but I'm not as consistent with those.
+  </p>
+  <p>
+    The colours used on this website are inspired by the
+    <a href="https://github.com/zenbones-theme/zenbones.nvim">Zenbones</a>
+    theme.
+  </p>
+</div>
+<div class="projects">
+  <h1>Projects</h1>
+  <ul>
+    <li>
+      <a href="https://github.com/kewin-y/kewin-craft">kewin-craft</a>
+      <span>Minecraft clone</span>
+    </li>
+    <li>
+      <a href="https://github.com/kewin-y/unn">unn</a>
+      <span>Neural networks library</span>
+    </li>
+  </ul>
+</div>
+<div class="blog-links">
+  <h1>Blogs</h1>
+  <ul>
+    {% for blog in blogs %}
+    <li>
+      <a href="{{ blog.href|safe }}">{{ blog.frontmatter.title }}</a
+      ><span>{{ blog.frontmatter.date }}</span>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

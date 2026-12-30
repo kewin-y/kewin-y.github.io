@@ -1,0 +1,12 @@
+{% extends "base.html" %} {% block title %}{{ frontmatter.title }}{% endblock %}
+{% block body %}
+<div class="frontmatter">
+  <div class="title">
+    <h1>{{ frontmatter.title }}</h1>
+    <a href="/">Back</a>
+  </div>
+  <p>{{ frontmatter.date }}</p>
+  <em class="description">{{ frontmatter.description }}</em>
+</div>
+<div class="content">{{ content|safe }}</div>
+{% endblock %}
